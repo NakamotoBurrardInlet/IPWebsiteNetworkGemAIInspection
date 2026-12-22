@@ -1,0 +1,2460 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IP Information Wizard — Standalone Network Intelligence Console</title>
+  <style>
+    /* =====================================================================
+       IP Information Wizard — Single-File Design System & Theme Engine
+       ===================================================================== */
+    :root {
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --ease: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #060a14;
+      --bg-mesh:
+        radial-gradient(circle at 10% 8%, rgba(56, 189, 248, 0.17), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.16), transparent 40%),
+        radial-gradient(circle at 52% 94%, rgba(16, 185, 129, 0.12), transparent 46%);
+      --grid-line: rgba(148, 163, 184, 0.055);
+      --surface: rgba(12, 19, 34, 0.78);
+      --surface-solid: #0f172a;
+      --surface-soft: rgba(255, 255, 255, 0.04);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text: #eef2ff;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --accent-ink: #031220;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --map-land: rgba(56, 189, 248, 0.18);
+      --map-stroke: rgba(56, 189, 248, 0.36);
+      --shadow: 0 22px 50px rgba(0, 0, 0, 0.46);
+    }
+
+    html[data-theme="light"] {
+      --bg: #eef3f9;
+      --bg-mesh:
+        radial-gradient(circle at 8% 10%, rgba(14, 165, 233, 0.2), transparent 42%),
+        radial-gradient(circle at 92% 14%, rgba(79, 70, 229, 0.13), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.12), transparent 48%);
+      --grid-line: rgba(15, 23, 42, 0.045);
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-solid: #ffffff;
+      --surface-soft: rgba(15, 23, 42, 0.045);
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(2, 132, 199, 0.45);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-ink: #ffffff;
+      --ok: #059669;
+      --warn: #b45309;
+      --err: #dc2626;
+      --map-land: rgba(2, 132, 199, 0.18);
+      --map-stroke: rgba(2, 132, 199, 0.42);
+      --shadow: 0 16px 38px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="rainbow"] {
+      --bg: #0b081a;
+      --bg-mesh: linear-gradient(125deg, #ff3cac3b, #784ba03d, #2b86c53b, #00f5a033, #ffd1662f, #ff3cac3b);
+      --grid-line: rgba(255, 255, 255, 0.055);
+      --surface: rgba(19, 13, 40, 0.8);
+      --surface-solid: #171030;
+      --surface-soft: rgba(255, 255, 255, 0.075);
+      --border: rgba(255, 255, 255, 0.24);
+      --border-strong: rgba(0, 245, 160, 0.6);
+      --text: #fff9ff;
+      --text-muted: #dfd5ff;
+      --accent: #ff5ec4;
+      --accent-2: #00e5ff;
+      --accent-ink: #100622;
+      --ok: #00f5a0;
+      --warn: #ffd166;
+      --err: #ff6b8b;
+      --map-land: rgba(0, 229, 255, 0.22);
+      --map-stroke: rgba(255, 94, 196, 0.52);
+      --shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes prismSlide {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.84); opacity: 0.45; }
+    }
+    @keyframes ripple {
+      0% { r: 6; opacity: 0.9; }
+      100% { r: 26; opacity: 0; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+      transition: background var(--ease), color var(--ease);
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: var(--bg-mesh);
+      pointer-events: none;
+    }
+    html[data-theme="rainbow"] .bg-layer {
+      background-size: 300% 300%;
+      animation: rainbowFlow 14s ease infinite;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 50% 20%, black 42%, transparent 92%);
+      -webkit-mask-image: radial-gradient(circle at 50% 20%, black 42%, transparent 92%);
+    }
+
+    .shell {
+      width: min(1520px, 100%);
+      margin: 0 auto;
+      padding: 20px 22px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--surface-soft);
+    }
+
+    .glass {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+    html[data-theme="rainbow"] .glass::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(90deg, #ff3cac, #ffb703, #00f5a0, #00bbf9, #9b5de5, #ff3cac);
+      background-size: 200% 100%;
+      animation: prismSlide 6s linear infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    /* Top Bar */
+    .topbar {
+      padding: 15px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-ink);
+      flex-shrink: 0;
+    }
+    html[data-theme="rainbow"] .logo {
+      background: linear-gradient(135deg, #ff3cac, #ffb703, #00f5a0, #00bbf9, #9b5de5);
+      background-size: 240% 240%;
+      animation: rainbowFlow 5s ease infinite;
+      color: #0b061d;
+    }
+    .logo svg { width: 25px; height: 25px; }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.24rem;
+      letter-spacing: 0.08em;
+      font-weight: 850;
+    }
+    html[data-theme="rainbow"] .brand h1 {
+      background: linear-gradient(90deg, #ff85d0, #ffe066, #4efcc0, #66d9ff, #d0a8ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 650;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .status-pill .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--warn);
+    }
+    .status-pill.ready .dot {
+      background: var(--ok);
+      animation: pulse 2s infinite;
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .theme-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.79rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+    .theme-btn:hover { color: var(--text); }
+    .theme-btn.active { background: var(--accent); color: var(--accent-ink); }
+    html[data-theme="rainbow"] .theme-btn.active {
+      background: linear-gradient(90deg, #ff3cac, #ffb703, #00f5a0, #00bbf9);
+      color: #0e0720;
+    }
+
+    /* Hero Search Console */
+    .hero-search {
+      padding: 22px 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-title-row h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 750;
+      letter-spacing: 0.01em;
+    }
+    .hero-title-row span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .search-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .input-shell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 8px 5px 14px;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color var(--ease), box-shadow var(--ease);
+    }
+    .input-shell:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .prefix {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      padding-right: 10px;
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .input-shell input {
+      flex: 1;
+      min-width: 140px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      padding: 10px 4px;
+    }
+
+    .quick-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip-label { font-size: 0.75rem; font-weight: 650; color: var(--text-muted); }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+    .chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .history-wrap { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+
+    /* Buttons & Form Inputs */
+    button { font-family: var(--font-sans); }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 11px 18px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 140ms ease, filter 140ms ease, opacity 140ms ease;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-ink);
+    }
+    html[data-theme="rainbow"] .btn-primary {
+      background: linear-gradient(90deg, #ff3cac, #ffb703, #00f5a0, #00bbf9);
+      background-size: 200% 100%;
+      animation: rainbowFlow 6s ease infinite;
+      color: #0b061d;
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #041d1e;
+    }
+    .btn-secondary {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-danger {
+      background: color-mix(in srgb, var(--err) 16%, transparent);
+      border-color: color-mix(in srgb, var(--err) 45%, transparent);
+      color: var(--err);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 0;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-mini {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 650;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color var(--ease);
+    }
+    .btn-mini:hover { border-color: var(--accent); }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.75rem; font-weight: 650; color: var(--text-muted); }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color var(--ease);
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .secret-row { display: flex; gap: 6px; align-items: center; }
+    .secret-row input { flex: 1; font-family: var(--font-mono); }
+
+    /* Broad Grids */
+    .split-hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+    }
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .span-2 { grid-column: span 2; }
+
+    .card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card h3 { margin: 0; font-size: 1rem; font-weight: 760; }
+    .hint { margin: 2px 0 0; font-size: 0.77rem; color: var(--text-muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 46%, transparent); }
+    .badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 46%, transparent); }
+    .badge.err { color: var(--err); border-color: color-mix(in srgb, var(--err) 46%, transparent); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .align-end { align-items: end; }
+    .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    /* World Radar Map */
+    .map-frame {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      aspect-ratio: 2 / 1;
+      width: 100%;
+    }
+    .map-frame svg { width: 100%; height: 100%; display: block; }
+    .map-overlay {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      pointer-events: none;
+    }
+    .map-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface-solid) 86%, transparent);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      pointer-events: auto;
+    }
+    .pulse-ring { animation: ripple 2.1s ease-out infinite; }
+
+    /* Virtual Wildcard Telemetry */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .telemetry-strip .k {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .telemetry-strip .v { font-size: 0.84rem; font-weight: 680; display: block; }
+
+    .cli-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-solid);
+      border: 1px dashed var(--border);
+    }
+    .cli-box code {
+      background: transparent;
+      padding: 0;
+      font-size: 0.73rem;
+      color: var(--accent);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* AI Narrative Card */
+    .ai-output {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      font-size: 0.95rem;
+      line-height: 1.72;
+      min-height: 140px;
+    }
+    .ai-output.empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-muted);
+      min-height: 104px;
+    }
+    .ai-output p { margin: 0 0 12px; }
+    .ai-output p:last-child { margin-bottom: 0; }
+    .ai-output .w-head { color: var(--accent); font-weight: 850; letter-spacing: 0.02em; }
+    .cursor::after {
+      content: "▍";
+      margin-left: 3px;
+      color: var(--accent);
+      animation: pulse 0.9s infinite;
+    }
+
+    /* KPI & Data Cards */
+    .banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid color-mix(in srgb, var(--warn) 50%, transparent);
+      background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+      font-size: 0.84rem;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .kv-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      min-width: 0;
+    }
+    .kv-item .k {
+      display: block;
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .kv-item .v {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 650;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .kv-list { display: flex; flex-direction: column; gap: 4px; }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .kv-row:last-child { border-bottom: 0; }
+    .kv-row .k { color: var(--text-muted); }
+    .kv-row .v { font-weight: 650; text-align: right; word-break: break-word; }
+
+    .signals { display: flex; flex-wrap: wrap; gap: 7px; }
+    .sig {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .sig.yes { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 48%, transparent); }
+    .sig.no { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+
+    .entities-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .entity-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.79rem;
+    }
+    .entity-role { color: var(--accent); font-family: var(--font-mono); font-size: 0.71rem; }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    .binary-box {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.73rem;
+      word-break: break-all;
+      color: var(--accent);
+    }
+
+    .provider-list { display: flex; flex-direction: column; gap: 8px; }
+    .provider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.81rem;
+    }
+
+    .link-pill {
+      text-decoration: none;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    .raw-summary { cursor: pointer; font-weight: 750; font-size: 0.9rem; }
+    .json-pre {
+      margin: 12px 0 0;
+      max-height: 420px;
+      overflow: auto;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      line-height: 1.5;
+    }
+
+    .row-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .note { margin: 0; font-size: 0.73rem; color: var(--text-muted); }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      max-width: 390px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-solid);
+      border: 1px solid var(--accent);
+      box-shadow: var(--shadow);
+      font-size: 0.83rem;
+      font-weight: 650;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all var(--ease);
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1080px) {
+      .split-hero, .control-grid, .metrics-grid { grid-template-columns: 1fr; }
+      .span-2 { grid-column: auto; }
+    }
+    @media (max-width: 720px) {
+      .search-bar, .grid-2, .grid-3, .btn-pair { grid-template-columns: 1fr; }
+      .history-wrap { margin-left: 0; }
+      .shell { padding: 14px 14px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <main class="shell">
+    <!-- Top Bar -->
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9" />
+            <ellipse cx="12" cy="12" rx="4" ry="9" />
+            <path d="M3 12h18M5.2 7.5h13.6M5.2 16.5h13.6" />
+          </svg>
+        </div>
+        <div>
+          <h1>IP INFORMATION WIZARD</h1>
+          <p>Single-File Web Edition · Multi-Source Geo, DNS &amp; RDAP Telemetry · Gemini Interactions Console</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="status-pill" id="keyPill">
+          <span class="dot"></span>
+          <span id="keyPillText">API Key Needed</span>
+        </div>
+        <div class="theme-switch" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-btn" data-theme-set="light">Light</button>
+          <button type="button" class="theme-btn" data-theme-set="dark">Dark</button>
+          <button type="button" class="theme-btn" data-theme-set="rainbow">Rainbow</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Search Console -->
+    <section class="hero-search glass">
+      <div class="hero-title-row">
+        <h2>Enter Any IPv4, IPv6, Domain, or URL</h2>
+        <span>Zero install · Runs directly in your browser</span>
+      </div>
+
+      <form id="lookupForm" class="search-bar" autocomplete="off">
+        <div class="input-shell">
+          <label for="ipInput" class="sr-only">IP address or domain</label>
+          <span class="prefix">IP / HOST</span>
+          <input
+            id="ipInput"
+            type="text"
+            placeholder="e.g. 1.1.1.1, 8.8.8.8, 2606:4700:4700::1111, or cloudflare.com"
+            spellcheck="false"
+            required
+          />
+          <button type="button" class="btn-ghost" id="myIpBtn">Use My IP</button>
+        </div>
+        <button type="submit" class="btn btn-primary" id="searchBtn">Search IP</button>
+        <button type="button" class="btn btn-accent" id="forceAnalyzeBtn" title="Force fresh multi-source pull + stream 400-word Gemini analysis">
+          Force Analyze
+        </button>
+      </form>
+
+      <div class="quick-row">
+        <span class="chip-label">Quick Targets:</span>
+        <button type="button" class="chip" data-ip="1.1.1.1">1.1.1.1</button>
+        <button type="button" class="chip" data-ip="8.8.8.8">8.8.8.8</button>
+        <button type="button" class="chip" data-ip="9.9.9.9">9.9.9.9</button>
+        <button type="button" class="chip" data-ip="2606:4700:4700::1111">IPv6 Edge</button>
+        <button type="button" class="chip" data-ip="192.168.1.1">192.168.1.1 (Private)</button>
+        <div class="history-wrap" id="historyWrap"></div>
+      </div>
+    </section>
+
+    <!-- Hero Identity + Live SVG World Radar -->
+    <section class="split-hero">
+      <article class="card glass">
+        <div class="card-head">
+          <div>
+            <h3 id="heroIpTitle">Ready to Inspect</h3>
+            <p class="hint" id="heroIpSub">Click a quick target, press <strong>Use My IP</strong>, or enter any address above.</p>
+          </div>
+          <div class="row-actions">
+            <span class="badge" id="classBadge">Idle</span>
+            <button type="button" class="btn-mini" id="copyJsonBtn">Copy JSON</button>
+            <button type="button" class="btn-mini" id="exportJsonBtn">Export .json</button>
+          </div>
+        </div>
+        <div class="kv-grid" id="identityGrid"></div>
+      </article>
+
+      <article class="card glass">
+        <div class="card-head">
+          <div>
+            <h3>Geo Coordinate Radar</h3>
+            <p class="hint" id="mapSubtitle">Approximate IP-level region (never street-level GPS).</p>
+          </div>
+          <div class="row-actions">
+            <a id="osmLink" class="link-pill hidden" target="_blank" rel="noopener noreferrer">Open Map ↗</a>
+            <a id="rdapDirectLink" class="link-pill hidden" target="_blank" rel="noopener noreferrer">RDAP ↗</a>
+          </div>
+        </div>
+        <div class="map-frame">
+          <svg id="worldMapSvg" viewBox="0 0 1000 500" role="img" aria-label="World coordinate locator map">
+            <g stroke="var(--grid-line)" stroke-width="1">
+              <line x1="0" y1="83.3" x2="1000" y2="83.3" />
+              <line x1="0" y1="166.7" x2="1000" y2="166.7" />
+              <line x1="0" y1="250" x2="1000" y2="250" stroke-dasharray="4 4" />
+              <line x1="0" y1="333.3" x2="1000" y2="333.3" />
+              <line x1="0" y1="416.7" x2="1000" y2="416.7" />
+              <line x1="166.7" y1="0" x2="166.7" y2="500" />
+              <line x1="333.3" y1="0" x2="333.3" y2="500" />
+              <line x1="500" y1="0" x2="500" y2="500" stroke-dasharray="4 4" />
+              <line x1="666.7" y1="0" x2="666.7" y2="500" />
+              <line x1="833.3" y1="0" x2="833.3" y2="500" />
+            </g>
+            <!-- Stylized equirectangular continents -->
+            <g fill="var(--map-land)" stroke="var(--map-stroke)" stroke-width="1.2" stroke-linejoin="round">
+              <!-- North America -->
+              <path d="M55,75 L125,52 L215,58 L280,92 L315,120 L292,155 L268,162 L248,185 L224,205 L205,222 L195,212 L175,180 L145,172 L120,145 L88,125 L52,115 Z" />
+              <!-- Central America -->
+              <path d="M210,210 L236,225 L258,248 L244,256 L220,235 Z" />
+              <!-- Greenland -->
+              <path d="M320,38 L398,32 L420,62 L382,92 L338,85 Z" />
+              <!-- South America -->
+              <path d="M256,250 L298,258 L348,288 L368,326 L345,368 L312,418 L292,452 L280,446 L278,395 L268,350 L248,300 Z" />
+              <!-- Europe -->
+              <path d="M466,84 L515,72 L568,78 L586,105 L566,136 L544,142 L528,160 L500,152 L482,162 L468,148 L475,118 Z" />
+              <!-- UK / Ireland -->
+              <path d="M462,108 L476,104 L478,126 L464,128 Z" />
+              <!-- Africa -->
+              <path d="M458,176 L515,168 L568,178 L594,218 L616,240 L598,290 L574,344 L548,376 L525,366 L508,320 L488,278 L460,256 L444,215 Z" />
+              <!-- Madagascar -->
+              <path d="M610,305 L622,308 L618,342 L606,338 Z" />
+              <!-- Asia -->
+              <path d="M566,76 L678,52 L820,58 L928,84 L916,120 L868,136 L856,168 L822,198 L792,226 L770,248 L748,244 L735,212 L704,228 L688,200 L656,188 L628,210 L592,204 L574,175 L566,142 L584,112 Z" />
+              <!-- Japan -->
+              <path d="M876,136 L892,130 L896,158 L878,166 Z" />
+              <!-- Indonesia / SE Asia Islands -->
+              <path d="M776,260 L824,264 L858,278 L848,288 L798,280 L772,270 Z" />
+              <!-- Australia -->
+              <path d="M808,318 L868,310 L908,334 L916,374 L886,406 L838,396 L802,366 Z" />
+              <!-- New Zealand -->
+              <path d="M936,410 L952,398 L958,412 L942,430 Z" />
+            </g>
+            <!-- Target Reticle -->
+            <g id="mapPinGroup" class="hidden">
+              <circle id="mapPinPulse" class="pulse-ring" cx="500" cy="250" r="6" fill="none" stroke="var(--accent)" stroke-width="2" />
+              <line id="mapCrossH" x1="0" y1="250" x2="1000" y2="250" stroke="var(--accent)" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.5" />
+              <line id="mapCrossV" x1="500" y1="0" x2="500" y2="500" stroke="var(--accent)" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.5" />
+              <circle id="mapPinDot" cx="500" cy="250" r="6" fill="var(--accent)" stroke="var(--surface-solid)" stroke-width="2" />
+            </g>
+          </svg>
+          <div class="map-overlay">
+            <span class="map-tag" id="mapCoordsTag">No coordinates</span>
+            <span class="map-tag" id="mapCityTag">Awaiting lookup</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Gemini Console + Virtual Wildcard Force-Reply Panel -->
+    <section class="control-grid">
+      <!-- Gemini API Key & Engine -->
+      <article class="card glass">
+        <div class="card-head">
+          <div>
+            <h3>Gemini API Key &amp; Engine</h3>
+            <p class="hint">Direct browser call to <code>v1beta/interactions</code> with <code>store: false</code>. Use only personal keys locally—never publish a hardcoded key.</p>
+          </div>
+          <span class="badge" id="geminiBadge">Standby</span>
+        </div>
+
+        <div class="field">
+          <label for="geminiKey">Enter Gemini API Key Here</label>
+          <div class="secret-row">
+            <input id="geminiKey" type="password" placeholder="Paste your Gemini API key (never broadcast or exported)" autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn-mini" id="toggleKeyBtn">Show</button>
+            <button type="button" class="btn-mini" id="clearKeyBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="geminiModel">Up-to-Date Model</label>
+            <select id="geminiModel">
+              <option value="gemini-helium" selected>Gemini Helium — Fast &amp; Balanced (gemini-helium)</option>
+              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — Workhorse (gemini-4-hydrogen)</option>
+              <option value="gemini-4-neon">Gemini 4 Neon — Frontier Reasoning (gemini-4-neon)</option>
+              <option value="gemini-4-carbon">Gemini 4 Carbon — Deepest Reasoning (gemini-4-carbon)</option>
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (gemini-3.5-flash-lite)</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash (gemini-3.8-flash)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="geminiTone">Network Ideology / Narrative Tone</label>
+            <select id="geminiTone">
+              <option value="analyst" selected>Technical Network Architect</option>
+              <option value="editorial">Editorial Storyteller</option>
+              <option value="soc">SOC / Routing Posture Briefing</option>
+              <option value="philosopher">Network Philosopher</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3 align-end">
+          <div class="field">
+            <label for="thinkingLevel">Thinking Level</label>
+            <select id="thinkingLevel">
+              <option value="auto" selected>Default (Auto)</option>
+              <option value="minimal">Minimal</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="apiMode">REST Endpoint</label>
+            <select id="apiMode">
+              <option value="interactions" selected>Interactions API (v1beta)</option>
+              <option value="generateContent">Legacy generateContent SSE</option>
+            </select>
+          </div>
+          <div class="btn-pair">
+            <button type="button" class="btn btn-secondary" id="testKeyBtn">Test</button>
+            <button type="button" class="btn btn-primary" id="generateBtn">400w AI</button>
+          </div>
+        </div>
+
+        <div class="row-actions" style="justify-content: space-between;">
+          <label class="check-row">
+            <input type="checkbox" id="rememberKey" />
+            <span>Keep key in this tab's <code>sessionStorage</code></span>
+          </label>
+          <button type="button" class="btn-mini hidden" id="stopStreamBtn">Stop Stream</button>
+        </div>
+      </article>
+
+      <!-- Wildcard Port & Force-Reply Virtual Node -->
+      <article class="card glass">
+        <div class="card-head">
+          <div>
+            <h3>Wildcard Port &amp; Force-Reply Node</h3>
+            <p class="hint">Browser tabs sync live via <code>BroadcastChannel</code>; copy the Python command below to bind a real OS wildcard TCP port.</p>
+          </div>
+          <span class="badge" id="nodeBadge">Stopped</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="bindHost">Bind Host / Wildcard</label>
+            <input id="bindHost" type="text" value="0.0.0.0" list="hostPresets" spellcheck="false" />
+            <datalist id="hostPresets">
+              <option value="0.0.0.0">Wildcard IPv4 (all interfaces)</option>
+              <option value="::">Wildcard IPv6 (dual-stack)</option>
+              <option value="127.0.0.1">Localhost only (IPv4)</option>
+              <option value="::1">Localhost only (IPv6)</option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="bindPort">Port (0 = Auto-Assign)</label>
+            <input id="bindPort" type="number" min="0" max="65535" value="0" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <button type="button" class="btn btn-secondary" id="probeBtn">Allocate / Probe</button>
+          <button type="button" class="btn btn-primary" id="bindNodeBtn">Bind &amp; Reply</button>
+          <button type="button" class="btn btn-danger" id="stopNodeBtn">Stop Node</button>
+        </div>
+
+        <div class="telemetry-strip">
+          <div><span class="k">Target Bind</span><span class="v mono" id="nodeBindVal">Inactive</span></div>
+          <div><span class="k">Tab Sync Channel</span><span class="v mono" id="nodeChannelVal">ip-wizard-node</span></div>
+          <div><span class="k">Force Replies Sent</span><span class="v mono" id="nodeRepliesVal">0</span></div>
+          <div><span class="k">Locked IP</span><span class="v mono" id="nodeIpVal">None</span></div>
+        </div>
+
+        <div class="row-actions">
+          <button type="button" class="btn-mini" id="testReplyBtn">Send Force-Reply Ping</button>
+          <button type="button" class="btn-mini" id="openReplyJsonBtn">Open Reply JSON</button>
+          <button type="button" class="btn-mini" id="copyPyCmdBtn">Copy Real Socket Cmd</button>
+        </div>
+
+        <div class="cli-box">
+          <code id="pySocketCmd">Click "Bind &amp; Reply" to generate a real OS wildcard socket command.</code>
+        </div>
+        <p class="note">Security note: Browsers sandbox raw TCP sockets; the virtual node never includes your Gemini API key in any payload or tab broadcast.</p>
+      </article>
+    </section>
+
+    <!-- Streaming 400-Word AI Narrative -->
+    <section class="card glass">
+      <div class="card-head">
+        <div>
+          <h3>AI Narrative Dossier — Who · What · Where · Why · How · When</h3>
+          <p class="hint">Target ~400 words exploring ownership, geography, routing posture, and network ideology.</p>
+        </div>
+        <div class="row-actions">
+          <span class="badge" id="wordBadge">0 / 400 words</span>
+          <button type="button" class="btn-mini" id="copyAiBtn">Copy Essay</button>
+        </div>
+      </div>
+      <div id="aiOutput" class="ai-output empty">
+        Enter an IP address and your Gemini API key, then click <strong>400w AI</strong> or <strong>Force Analyze</strong> to stream the dossier.
+      </div>
+    </section>
+
+    <!-- Discrepancy Banner -->
+    <div id="discrepancyBanner" class="banner hidden" role="status"></div>
+
+    <!-- Telemetry Cards -->
+    <section class="metrics-grid">
+      <article class="card glass">
+        <div class="card-head">
+          <h3>Geolocation &amp; Timezone</h3>
+          <span class="badge" id="countryBadge">—</span>
+        </div>
+        <div class="kv-list" id="locationList"></div>
+      </article>
+
+      <article class="card glass">
+        <div class="card-head">
+          <h3>Network, ASN &amp; Classification Signals</h3>
+          <span class="badge" id="asnBadge">—</span>
+        </div>
+        <div class="signals" id="signalsRow"></div>
+        <div class="kv-list" id="networkList"></div>
+      </article>
+
+      <article class="card glass span-2">
+        <div class="card-head">
+          <h3>RDAP / RIR Registration Profile</h3>
+          <span class="badge" id="rdapBadge">—</span>
+        </div>
+        <div class="kv-grid" id="rdapGrid"></div>
+        <div class="entities-wrap" id="rdapEntities"></div>
+      </article>
+
+      <article class="card glass">
+        <div class="card-head">
+          <h3>Binary &amp; Interactive CIDR Mathematics</h3>
+          <span class="badge" id="ipVerBadge">IP</span>
+        </div>
+        <div class="slider-row">
+          <label for="cidrSlider" class="mono" style="font-size:0.78rem;font-weight:700;">Prefix /<span id="cidrVal">24</span></label>
+          <input id="cidrSlider" type="range" min="8" max="32" value="24" />
+        </div>
+        <div class="kv-list" id="mathList"></div>
+        <div class="binary-box mono" id="binaryBox">—</div>
+      </article>
+
+      <article class="card glass">
+        <div class="card-head">
+          <h3>Provider Health &amp; Cache</h3>
+          <span class="badge" id="cacheBadge">—</span>
+        </div>
+        <div class="provider-list" id="providerList"></div>
+      </article>
+    </section>
+
+    <!-- Collapsible Raw JSON -->
+    <section class="card glass">
+      <details>
+        <summary class="raw-summary">Raw Unified IP Dossier JSON Inspector</summary>
+        <pre id="rawJson" class="json-pre mono">{}</pre>
+      </details>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const THEME_KEY = "ipwizard.single.theme";
+      const HIST_KEY = "ipwizard.single.history";
+      const SESSION_API_KEY = "ipwizard.single.gemini_key";
+      const CACHE_TTL_MS = 300_000;
+      const CHANNEL_NAME = "ip-information-wizard-force-reply";
+
+      const TONE_MAP = {
+        analyst: "Authoritative, lucid senior network architect briefing.",
+        editorial: "Vivid, literary tech-journalism capturing the human and geopolitical meaning of the infrastructure.",
+        soc: "Concise, signal-dense security operations and routing-posture assessment.",
+        philosopher: "Thoughtful exploration of network ideology—sovereignty, centralization, anonymity, and routing power."
+      };
+
+      const state = {
+        cache: new Map(),
+        dossier: null,
+        aiText: "",
+        aiMeta: null,
+        streamAbort: null,
+        nodeActive: false,
+        nodeHost: "0.0.0.0",
+        nodePort: 5050,
+        nodeReplies: 0,
+        channel: typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (v) =>
+        String(v ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      const show = (v, fb = "—") => (v === null || v === undefined || v === "" ? fb : String(v));
+      const firstPresent = (...vals) => vals.find((v) => v !== null && v !== undefined && v !== "") ?? null;
+
+      let toastTimer = null;
+      function toast(msg, ms = 3200) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+      }
+
+      // -------------------------------------------------------------------
+      // 1. Themes (Light / Dark / Rainbow)
+      // -------------------------------------------------------------------
+      function setTheme(theme) {
+        const valid = ["light", "dark", "rainbow"].includes(theme) ? theme : "dark";
+        document.documentElement.setAttribute("data-theme", valid);
+        localStorage.setItem(THEME_KEY, valid);
+        document.querySelectorAll("[data-theme-set]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.themeSet === valid);
+        });
+      }
+      document.querySelectorAll("[data-theme-set]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setTheme(btn.dataset.themeSet);
+          toast(`Switched to ${btn.textContent} mode.`);
+        });
+      });
+      setTheme(localStorage.getItem(THEME_KEY) || "dark");
+
+      // -------------------------------------------------------------------
+      // 2. Recent Lookup History
+      // -------------------------------------------------------------------
+      function loadHistory() {
+        try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); }
+        catch { return []; }
+      }
+      function pushHistory(ip) {
+        const next = [ip, ...loadHistory().filter((x) => x !== ip)].slice(0, 5);
+        localStorage.setItem(HIST_KEY, JSON.stringify(next));
+        renderHistory();
+      }
+      function renderHistory() {
+        const items = loadHistory();
+        const wrap = $("historyWrap");
+        if (!items.length) { wrap.innerHTML = ""; return; }
+        wrap.innerHTML =
+          `<span class="chip-label">Recent:</span>` +
+          items.map((ip) => `<button type="button" class="chip" data-ip="${esc(ip)}">${esc(ip)}</button>`).join("");
+        wrap.querySelectorAll("[data-ip]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            $("ipInput").value = btn.dataset.ip;
+            runLookup(btn.dataset.ip, false);
+          });
+        });
+      }
+
+      // -------------------------------------------------------------------
+      // 3. Gemini API Key Controls (Session Only)
+      // -------------------------------------------------------------------
+      function refreshKeyPill() {
+        const hasKey = Boolean($("geminiKey").value.trim());
+        $("keyPill").classList.toggle("ready", hasKey);
+        $("keyPillText").textContent = hasKey ? "API Key Loaded" : "API Key Needed";
+      }
+      const savedKey = sessionStorage.getItem(SESSION_API_KEY);
+      if (savedKey) {
+        $("geminiKey").value = savedKey;
+        $("rememberKey").checked = true;
+      }
+      refreshKeyPill();
+
+      $("geminiKey").addEventListener("input", () => {
+        if ($("rememberKey").checked) {
+          sessionStorage.setItem(SESSION_API_KEY, $("geminiKey").value.trim());
+        }
+        refreshKeyPill();
+      });
+      $("rememberKey").addEventListener("change", () => {
+        if ($("rememberKey").checked) {
+          sessionStorage.setItem(SESSION_API_KEY, $("geminiKey").value.trim());
+        } else {
+          sessionStorage.removeItem(SESSION_API_KEY);
+        }
+      });
+      $("toggleKeyBtn").addEventListener("click", () => {
+        const input = $("geminiKey");
+        const reveal = input.type === "password";
+        input.type = reveal ? "text" : "password";
+        $("toggleKeyBtn").textContent = reveal ? "Hide" : "Show";
+      });
+      $("clearKeyBtn").addEventListener("click", () => {
+        $("geminiKey").value = "";
+        sessionStorage.removeItem(SESSION_API_KEY);
+        refreshKeyPill();
+        toast("Gemini API key cleared from this browser.");
+      });
+
+      // -------------------------------------------------------------------
+      // 4. Pure JavaScript BigInt IPv4 / IPv6 Parser & CIDR Engine
+      // -------------------------------------------------------------------
+      function parseIPv4(str) {
+        const parts = str.split(".");
+        if (parts.length !== 4) return null;
+        const octets = [];
+        for (const p of parts) {
+          if (!/^\d{1,3}$/.test(p)) return null;
+          if (p.length > 1 && p.startsWith("0")) return null;
+          const n = Number(p);
+          if (n < 0 || n > 255) return null;
+          octets.push(n);
+        }
+        return octets;
+      }
+
+      function expandIPv6(str) {
+        let s = str.toLowerCase();
+        if (s.includes("%")) s = s.split("%")[0];
+        if (!/^[0-9a-f:.]+$/.test(s)) return null;
+        if (s.includes(".")) {
+          const lastColon = s.lastIndexOf(":");
+          if (lastColon === -1) return null;
+          const v4 = parseIPv4(s.slice(lastColon + 1));
+          if (!v4) return null;
+          const hi = ((v4[0] << 8) | v4[1]).toString(16);
+          const lo = ((v4[2] << 8) | v4[3]).toString(16);
+          s = `${s.slice(0, lastColon)}:${hi}:${lo}`;
+        }
+        const halves = s.split("::");
+        if (halves.length > 2) return null;
+        let groups = [];
+        if (halves.length === 2) {
+          const left = halves[0] ? halves[0].split(":") : [];
+          const right = halves[1] ? halves[1].split(":") : [];
+          const missing = 8 - (left.length + right.length);
+          if (missing < 1) return null;
+          groups = [...left, ...Array(missing).fill("0"), ...right];
+        } else {
+          groups = s.split(":");
+          if (groups.length !== 8) return null;
+        }
+        if (groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+        return groups.map((g) => g.padStart(4, "0"));
+      }
+
+      function compressIPv6(groups) {
+        const stripped = groups.map((g) => g.replace(/^0+/, "") || "0");
+        let bestStart = -1, bestLen = 0, curStart = -1, curLen = 0;
+        for (let i = 0; i < 8; i++) {
+          if (stripped[i] === "0") {
+            if (curStart === -1) { curStart = i; curLen = 1; }
+            else curLen++;
+            if (curLen > bestLen) { bestStart = curStart; bestLen = curLen; }
+          } else { curStart = -1; curLen = 0; }
+        }
+        if (bestLen < 2) return stripped.join(":");
+        const head = stripped.slice(0, bestStart).join(":");
+        const tail = stripped.slice(bestStart + bestLen).join(":");
+        return `${head}::${tail}`;
+      }
+
+      function bigIntToIPv4(n) {
+        return [24n, 16n, 8n, 0n].map((shift) => Number((n >> shift) & 255n)).join(".");
+      }
+
+      function bigIntToIPv6(n) {
+        const groups = [];
+        for (let i = 7n; i >= 0n; i--) {
+          groups.push(((n >> (i * 16n)) & 0xffffn).toString(16).padStart(4, "0"));
+        }
+        return compressIPv6(groups);
+      }
+
+      function parseIp(raw) {
+        const v4 = parseIPv4(raw);
+        if (v4) {
+          const intVal = BigInt(v4[0]) * 16777216n + BigInt(v4[1]) * 65536n + BigInt(v4[2]) * 256n + BigInt(v4[3]);
+          return { version: 4, octets: v4, intVal, compressed: v4.join("."), exploded: v4.join(".") };
+        }
+        const v6 = expandIPv6(raw);
+        if (v6) {
+          const intVal = BigInt("0x" + v6.join(""));
+          return { version: 6, groups: v6, intVal, compressed: compressIPv6(v6), exploded: v6.join(":") };
+        }
+        return null;
+      }
+
+      function inRange(val, baseStr, prefix, version) {
+        const parsed = parseIp(baseStr);
+        const bits = version === 4 ? 32n : 128n;
+        const shift = bits - BigInt(prefix);
+        return (val >> shift) === (parsed.intVal >> shift);
+      }
+
+      function computeIpMath(ipStr, customPrefix = null) {
+        const p = parseIp(ipStr);
+        if (!p) return null;
+        const isV4 = p.version === 4;
+        const totalBits = isV4 ? 32 : 128;
+        const prefix = customPrefix !== null
+          ? Math.max(0, Math.min(totalBits, Number(customPrefix)))
+          : (isV4 ? 24 : 64);
+
+        const shift = BigInt(totalBits - prefix);
+        const maxMask = (1n << BigInt(totalBits)) - 1n;
+        const hostMask = (1n << shift) - 1n;
+        const netMask = maxMask ^ hostMask;
+        const netInt = p.intVal & netMask;
+        const bcastInt = netInt | hostMask;
+        const totalAddrs = 1n << shift;
+        const usable = isV4
+          ? (prefix <= 30 ? totalAddrs - 2n : prefix === 31 ? 2n : 1n)
+          : totalAddrs;
+
+        let binary, hex, ptrZone, legacyClass, flags;
+        if (isV4) {
+          binary = p.octets.map((o) => o.toString(2).padStart(8, "0")).join(".");
+          hex = "0x" + p.intVal.toString(16).toUpperCase().padStart(8, "0");
+          ptrZone = [...p.octets].reverse().join(".") + ".in-addr.arpa";
+          const o0 = p.octets[0];
+          legacyClass = o0 < 128 ? "Class A" : o0 < 192 ? "Class B" : o0 < 224 ? "Class C" : o0 < 240 ? "Class D (Multicast)" : "Class E (Reserved)";
+          const isLoopback = inRange(p.intVal, "127.0.0.0", 8, 4);
+          const isPrivate = inRange(p.intVal, "10.0.0.0", 8, 4) || inRange(p.intVal, "172.16.0.0", 12, 4) || inRange(p.intVal, "192.168.0.0", 16, 4);
+          const isLinkLocal = inRange(p.intVal, "169.254.0.0", 16, 4);
+          const isCGNAT = inRange(p.intVal, "100.64.0.0", 10, 4);
+          const isMulticast = inRange(p.intVal, "224.0.0.0", 4, 4);
+          const isReserved = o0 >= 240 || inRange(p.intVal, "0.0.0.0", 8, 4) || inRange(p.intVal, "192.0.2.0", 24, 4) || inRange(p.intVal, "198.51.100.0", 24, 4) || inRange(p.intVal, "203.0.113.0", 24, 4);
+          flags = {
+            is_global: !(isLoopback || isPrivate || isLinkLocal || isCGNAT || isMulticast || isReserved),
+            is_private: isPrivate,
+            is_loopback: isLoopback,
+            is_link_local: isLinkLocal,
+            is_cgnat: isCGNAT,
+            is_multicast: isMulticast,
+            is_reserved: isReserved
+          };
+        } else {
+          const fullHex = p.groups.join("");
+          const fullBin = p.intVal.toString(2).padStart(128, "0");
+          binary = fullBin.match(/.{16}/g).join(":");
+          hex = "0x" + fullHex.toUpperCase();
+          ptrZone = fullHex.split("").reverse().join(".") + ".ip6.arpa";
+          const isLoopback = p.intVal === 1n;
+          const isUnspecified = p.intVal === 0n;
+          const isPrivate = inRange(p.intVal, "fc00::", 7, 6);
+          const isLinkLocal = inRange(p.intVal, "fe80::", 10, 6);
+          const isMulticast = inRange(p.intVal, "ff00::", 8, 6);
+          const isDoc = inRange(p.intVal, "2001:db8::", 32, 6);
+          const isGlobal = inRange(p.intVal, "2000::", 3, 6) && !isDoc;
+          legacyClass = isGlobal ? "IPv6 Global Unicast (2000::/3)" : isPrivate ? "Unique Local (ULA)" : isLinkLocal ? "Link-Local" : isLoopback ? "Loopback" : "IPv6 Special-Use";
+          flags = {
+            is_global: isGlobal,
+            is_private: isPrivate,
+            is_loopback: isLoopback,
+            is_link_local: isLinkLocal,
+            is_cgnat: false,
+            is_multicast: isMulticast,
+            is_reserved: isUnspecified || isDoc
+          };
+        }
+
+        const fmtAddr = (v) => (isV4 ? bigIntToIPv4(v) : bigIntToIPv6(v));
+        return {
+          version: p.version,
+          compressed: p.compressed,
+          exploded: p.exploded,
+          integer: p.intVal.toString(),
+          hex,
+          binary,
+          reverse_pointer: ptrZone,
+          legacy_class: legacyClass,
+          prefix,
+          assumed_subnet: `${fmtAddr(netInt)}/${prefix}`,
+          subnet_network: fmtAddr(netInt),
+          subnet_broadcast: isV4 ? fmtAddr(bcastInt) : `${fmtAddr(bcastInt)} (end)`,
+          subnet_mask: isV4 ? fmtAddr(netMask) : `/${prefix}`,
+          subnet_size: usable.toLocaleString("en-US"),
+          flags
+        };
+      }
+
+      // -------------------------------------------------------------------
+      // 5. Browser-Safe DoH & Multi-Provider IP Fetchers
+      // -------------------------------------------------------------------
+      async function fetchJson(url, timeoutMs = 6500, headers = {}) {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: ctl.signal, headers });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function resolveTarget(raw) {
+        let cleaned = String(raw || "").trim();
+        if (!cleaned) throw new Error("Enter an IPv4 address, IPv6 address, or hostname.");
+        if (cleaned.includes("://")) {
+          try { cleaned = new URL(cleaned).hostname; } catch { /* ignore */ }
+        }
+        cleaned = cleaned.replace(/^\[|\]$/g, "").replace(/\/.*$/, "");
+
+        const directIp = parseIp(cleaned);
+        if (directIp) return { ip: directIp.compressed, hostname: null, allIps: [directIp.compressed] };
+
+        if (cleaned.includes(":") && cleaned.split(":").length === 2) {
+          const hostOnly = cleaned.split(":")[0];
+          const maybeIp = parseIp(hostOnly);
+          if (maybeIp) return { ip: maybeIp.compressed, hostname: null, allIps: [maybeIp.compressed] };
+          cleaned = hostOnly;
+        }
+
+        // Resolve domain via DNS-over-HTTPS (dns.google)
+        const [aRes, aaaaRes] = await Promise.allSettled([
+          fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(cleaned)}&type=A`),
+          fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(cleaned)}&type=AAAA`)
+        ]);
+        const ips = [];
+        for (const r of [aRes, aaaaRes]) {
+          if (r.status === "fulfilled" && Array.isArray(r.value.Answer)) {
+            for (const ans of r.value.Answer) {
+              if ((ans.type === 1 || ans.type === 28) && parseIp(ans.data) && !ips.includes(ans.data)) {
+                ips.push(ans.data);
+              }
+            }
+          }
+        }
+        if (!ips.length) throw new Error(`Could not parse IP or resolve DNS for "${cleaned}".`);
+        return { ip: ips[0], hostname: cleaned, allIps: ips };
+      }
+
+      async function fetchPtr(ptrZone) {
+        try {
+          const d = await fetchJson(`https://dns.google/resolve?name=${encodeURIComponent(ptrZone)}&type=PTR`, 5000);
+          const ans = (d.Answer || []).find((a) => a.type === 12);
+          return ans ? ans.data.replace(/\.$/, "") : null;
+        } catch {
+          return null;
+        }
+      }
+
+      async function fetchIpwho(ip) {
+        try {
+          const d = await fetchJson(`https://ipwho.is/${encodeURIComponent(ip)}`);
+          if (d.success === false) return { source: "ipwho.is", ok: false, error: d.message || "Lookup failed" };
+          return { source: "ipwho.is", ok: true, data: d };
+        } catch (err) {
+          return { source: "ipwho.is", ok: false, error: err.message };
+        }
+      }
+
+      async function fetchIpinfo(ip) {
+        try {
+          const d = await fetchJson(`https://ipinfo.io/${encodeURIComponent(ip)}/json`);
+          if (d.bogon) return { source: "ipinfo.io", ok: false, error: "Bogon / non-routable IP" };
+          return { source: "ipinfo.io", ok: true, data: d };
+        } catch (err) {
+          return { source: "ipinfo.io", ok: false, error: err.message };
+        }
+      }
+
+      async function fetchFreeIpApi(ip) {
+        try {
+          const d = await fetchJson(`https://free.freeipapi.com/api/v1/json/${encodeURIComponent(ip)}`);
+          if (!d || (!d.ipAddress && !d.countryName)) return { source: "freeipapi.com", ok: false, error: "Empty record" };
+          return { source: "freeipapi.com", ok: true, data: d };
+        } catch (err) {
+          return { source: "freeipapi.com", ok: false, error: err.message };
+        }
+      }
+
+      async function fetchKnowIp(ip) {
+        try {
+          const d = await fetchJson(`https://www.knowip.cc/api/ip/${encodeURIComponent(ip)}?lang=en`);
+          return { source: "knowip.cc", ok: true, data: d };
+        } catch (err) {
+          return { source: "knowip.cc", ok: false, error: err.message };
+        }
+      }
+
+      async function fetchIpApiCo(ip) {
+        try {
+          const d = await fetchJson(`https://ipapi.co/${encodeURIComponent(ip)}/json/`);
+          if (d.error) return { source: "ipapi.co", ok: false, error: d.reason || "Rate limited" };
+          return { source: "ipapi.co", ok: true, data: d };
+        } catch (err) {
+          return { source: "ipapi.co", ok: false, error: err.message };
+        }
+      }
+
+      function extractVcard(vcard, key) {
+        if (!Array.isArray(vcard) || vcard.length < 2) return null;
+        for (const row of vcard[1]) {
+          if (Array.isArray(row) && row.length >= 4 && row[0] === key) {
+            if (typeof row[3] === "string" && row[3].trim()) return row[3].trim();
+            if (Array.isArray(row[3])) {
+              const joined = row[3].map((x) => String(x).trim()).filter(Boolean).join(", ");
+              if (joined) return joined;
+            }
+          }
+        }
+        return null;
+      }
+
+      async function fetchRdap(ip) {
+        try {
+          const raw = await fetchJson(`https://rdap.org/ip/${encodeURIComponent(ip)}`, 6500, {
+            Accept: "application/rdap+json, application/json"
+          });
+          const cidrs = (raw.cidr0_cidrs || [])
+            .map((c) => {
+              const p = c.v4prefix || c.v6prefix;
+              return p !== undefined && c.length !== undefined ? `${p}/${c.length}` : null;
+            })
+            .filter(Boolean);
+          const events = (raw.events || []).filter((e) => e.eventAction).map((e) => ({ action: e.eventAction, date: e.eventDate }));
+          const entities = (raw.entities || []).slice(0, 8).map((ent) => ({
+            handle: ent.handle || null,
+            roles: ent.roles || [],
+            name: extractVcard(ent.vcardArray, "fn"),
+            email: extractVcard(ent.vcardArray, "email"),
+            address: extractVcard(ent.vcardArray, "adr"),
+            phone: extractVcard(ent.vcardArray, "tel")
+          }));
+          return {
+            source: "rdap.org",
+            ok: true,
+            data: {
+              handle: raw.handle || null,
+              name: raw.name || null,
+              type: raw.type || null,
+              country: raw.country || null,
+              status: raw.status || [],
+              start_address: raw.startAddress || null,
+              end_address: raw.endAddress || null,
+              parent_handle: raw.parentHandle || null,
+              cidrs,
+              port43_whois: raw.port43 || null,
+              events,
+              entities
+            }
+          };
+        } catch {
+          return {
+            source: "rdap.org",
+            ok: false,
+            error: "CORS blocked or registry unavailable — use RDAP ↗ link above"
+          };
+        }
+      }
+
+      async function buildDossier(rawInput, force = false) {
+        const target = await resolveTarget(rawInput);
+        const key = target.ip;
+        if (!force && state.cache.has(key)) {
+          const entry = state.cache.get(key);
+          if (Date.now() - entry.at < CACHE_TTL_MS) {
+            const clone = structuredClone(entry.data);
+            clone.query.cached = true;
+            clone.query.original_input = rawInput.trim();
+            clone.query.resolved_hostname = target.hostname || clone.query.resolved_hostname;
+            clone.query.all_resolved_ips = target.allIps;
+            return clone;
+          }
+        }
+
+        const math = computeIpMath(target.ip);
+        const isGlobal = math.flags.is_global;
+        let ptr = null;
+        let providers = {};
+
+        if (isGlobal) {
+          const [ptrRes, who, inf, freeApi, know, co, rdap] = await Promise.all([
+            fetchPtr(math.reverse_pointer),
+            fetchIpwho(target.ip),
+            fetchIpinfo(target.ip),
+            fetchFreeIpApi(target.ip),
+            fetchKnowIp(target.ip),
+            fetchIpApiCo(target.ip),
+            fetchRdap(target.ip)
+          ]);
+          ptr = ptrRes;
+          providers = { ipwho: who, ipinfo: inf, freeipapi: freeApi, knowip: know, ipapi_co: co, rdap };
+        } else {
+          ptr = await fetchPtr(math.reverse_pointer);
+          const skip = (source) => ({ source, ok: false, error: "Skipped (non-global / special-use IP)." });
+          providers = {
+            ipwho: skip("ipwho.is"),
+            ipinfo: skip("ipinfo.io"),
+            freeipapi: skip("freeipapi.com"),
+            knowip: skip("knowip.cc"),
+            ipapi_co: skip("ipapi.co"),
+            rdap: skip("rdap.org")
+          };
+        }
+
+        const w = providers.ipwho.ok ? providers.ipwho.data : {};
+        const inf = providers.ipinfo.ok ? providers.ipinfo.data : {};
+        const f = providers.freeipapi.ok ? providers.freeipapi.data : {};
+        const k = providers.knowip.ok ? providers.knowip.data : {};
+        const co = providers.ipapi_co.ok ? providers.ipapi_co.data : {};
+        const r = providers.rdap.ok ? providers.rdap.data : {};
+
+        const kApi = k?.sources?.["ip-api.com"] || {};
+        const kWho = k?.sources?.["ipwho.is"] || {};
+        const wConn = w.connection || {};
+        const wTz = w.timezone || {};
+
+        let infLat = null, infLon = null;
+        if (typeof inf.loc === "string" && inf.loc.includes(",")) {
+          const [la, lo] = inf.loc.split(",");
+          if (!Number.isNaN(Number(la)) && !Number.isNaN(Number(lo))) {
+            infLat = Number(la);
+            infLon = Number(lo);
+          }
+        }
+
+        let infAsn = null, infOrg = inf.org || null;
+        if (typeof infOrg === "string" && infOrg.startsWith("AS")) {
+          const sp = infOrg.indexOf(" ");
+          if (sp > 0) {
+            infAsn = infOrg.slice(0, sp);
+            infOrg = infOrg.slice(sp + 1);
+          }
+        }
+
+        const kAsRaw = typeof kApi.as === "string" ? kApi.as.split(" ")[0] : null;
+        const asn = firstPresent(
+          wConn.asn ? `AS${wConn.asn}` : null,
+          co.asn || null,
+          infAsn,
+          kAsRaw
+        );
+
+        const lat = firstPresent(w.latitude, f.latitude, infLat, co.latitude, kApi.lat);
+        const lon = firstPresent(w.longitude, f.longitude, infLon, co.longitude, kApi.lon);
+
+        const proxyFlag = firstPresent(
+          typeof f.isProxy === "boolean" ? f.isProxy : null,
+          typeof kApi.proxy === "boolean" ? kApi.proxy : null
+        );
+        const hostingFlag = typeof kApi.hosting === "boolean" ? kApi.hosting : null;
+        const mobileFlag = typeof kApi.mobile === "boolean" ? kApi.mobile : null;
+        const anycastFlag = typeof inf.anycast === "boolean" ? inf.anycast : null;
+
+        let classification = "Special-Use / Private";
+        if (isGlobal) {
+          if (anycastFlag) classification = "Anycast Edge Network";
+          else if (hostingFlag) classification = "Datacenter / Hosting / Cloud";
+          else if (mobileFlag) classification = "Cellular / Mobile Carrier";
+          else if (proxyFlag) classification = "Proxy / VPN / Relay Exit";
+          else classification = "ISP / Eyeball / Transit";
+        }
+
+        // Cross-source discrepancy detection
+        const discrepancies = [];
+        const ccMap = {
+          "ipwho.is": w.country_code,
+          "ipinfo.io": inf.country,
+          "freeipapi.com": f.countryCode,
+          "ipapi.co": co.country_code,
+          "ip-api (knowip)": kApi.countryCode,
+          "rdap.org": r.country
+        };
+        const ccEntries = Object.entries(ccMap).filter(([, v]) => typeof v === "string" && v.trim());
+        const uniqueCC = new Set(ccEntries.map(([, v]) => v.toUpperCase()));
+        if (uniqueCC.size > 1) {
+          discrepancies.push(`Country mismatch (${ccEntries.map(([s, v]) => `${s}=${v.toUpperCase()}`).join(", ")}).`);
+        }
+
+        const cityMap = {
+          "ipwho.is": w.city,
+          "ipinfo.io": inf.city,
+          "freeipapi.com": f.cityName,
+          "ipapi.co": co.city,
+          "ip-api (knowip)": kApi.city
+        };
+        const cityEntries = Object.entries(cityMap).filter(([, v]) => typeof v === "string" && v.trim());
+        const uniqueCity = new Set(cityEntries.map(([, v]) => v.trim().toLowerCase()));
+        if (uniqueCity.size > 1) {
+          discrepancies.push(`City variance (${cityEntries.map(([s, v]) => `${s}=${v}`).join(", ")}) — common for anycast or reassigned blocks.`);
+        }
+
+        const currencies = Array.isArray(f.currencies) && f.currencies.length ? f.currencies[0] : null;
+        const dossier = {
+          query: {
+            original_input: rawInput.trim(),
+            ip: target.ip,
+            resolved_hostname: target.hostname,
+            all_resolved_ips: target.allIps,
+            reverse_dns: firstPresent(ptr, inf.hostname),
+            queried_at: new Date().toISOString(),
+            cached: false
+          },
+          location: {
+            continent: firstPresent(w.continent, f.continent),
+            continent_code: firstPresent(w.continent_code, f.continentCode, co.continent_code),
+            country: firstPresent(w.country, f.countryName, co.country_name, kApi.country),
+            country_code: firstPresent(w.country_code, inf.country, f.countryCode, co.country_code, kApi.countryCode),
+            region: firstPresent(w.region, f.regionName, inf.region, co.region, kApi.region),
+            city: firstPresent(w.city, f.cityName, inf.city, co.city, kApi.city),
+            postal: firstPresent(w.postal, f.zipCode, inf.postal, co.postal, kApi.postal),
+            latitude: lat,
+            longitude: lon,
+            timezone: firstPresent(wTz.id, f.timeZone, inf.timezone, co.timezone, kApi.timezone),
+            timezone_abbr: wTz.abbr || null,
+            utc_offset: firstPresent(wTz.utc, co.utc_offset),
+            currency: firstPresent(w.currency?.code, co.currency, currencies),
+            calling_code: firstPresent(w.calling_code, co.country_calling_code),
+            flag_emoji: w.flag?.emoji || null,
+            osm_url: lat !== null && lon !== null ? `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=10/${lat}/${lon}` : null
+          },
+          network: {
+            classification,
+            asn,
+            as_name: firstPresent(kApi.as, wConn.isp, co.org),
+            isp: firstPresent(wConn.isp, kApi.isp, infOrg, co.org),
+            org: firstPresent(wConn.org, kApi.org, infOrg, co.org, r.name),
+            domain: firstPresent(wConn.domain, kWho?.connection?.domain),
+            signals: {
+              anycast: anycastFlag,
+              proxy_or_vpn: proxyFlag,
+              hosting: hostingFlag,
+              mobile: mobileFlag,
+              is_eu: typeof w.is_eu === "boolean" ? w.is_eu : (typeof co.in_eu === "boolean" ? co.in_eu : null)
+            }
+          },
+          rdap: providers.rdap.ok ? r : null,
+          rdap_url: `https://rdap.org/ip/${encodeURIComponent(target.ip)}`,
+          mathematics: math,
+          discrepancies,
+          providers: Object.fromEntries(
+            Object.entries(providers).map(([keyName, val]) => [keyName, { source: val.source, ok: val.ok, error: val.error || null }])
+          ),
+          raw_sources: Object.fromEntries(
+            Object.entries(providers).filter(([, val]) => val.ok).map(([keyName, val]) => [keyName, val.data])
+          )
+        };
+
+        state.cache.set(key, { at: Date.now(), data: dossier });
+        return dossier;
+      }
+
+      // -------------------------------------------------------------------
+      // 6. UI Rendering
+      // -------------------------------------------------------------------
+      const kvItem = (k, v, mono = false) =>
+        `<div class="kv-item"><span class="k">${esc(k)}</span><span class="v ${mono ? "mono" : ""}">${esc(show(v))}</span></div>`;
+      const kvRow = (k, v, mono = false) =>
+        `<div class="kv-row"><span class="k">${esc(k)}</span><span class="v ${mono ? "mono" : ""}">${esc(show(v))}</span></div>`;
+
+      function updateMap(lat, lon, city, country) {
+        const pin = $("mapPinGroup");
+        if (lat === null || lon === null || Number.isNaN(Number(lat)) || Number.isNaN(Number(lon))) {
+          pin.classList.add("hidden");
+          $("mapCoordsTag").textContent = "No coordinates";
+          $("mapCityTag").textContent = "Local / unmapped";
+          return;
+        }
+        const x = Math.max(0, Math.min(1000, ((Number(lon) + 180) / 360) * 1000));
+        const y = Math.max(0, Math.min(500, ((90 - Number(lat)) / 180) * 500));
+        $("mapPinDot").setAttribute("cx", x);
+        $("mapPinDot").setAttribute("cy", y);
+        $("mapPinPulse").setAttribute("cx", x);
+        $("mapPinPulse").setAttribute("cy", y);
+        $("mapCrossH").setAttribute("y1", y);
+        $("mapCrossH").setAttribute("y2", y);
+        $("mapCrossV").setAttribute("x1", x);
+        $("mapCrossV").setAttribute("x2", x);
+        pin.classList.remove("hidden");
+        $("mapCoordsTag").textContent = `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`;
+        $("mapCityTag").textContent = [city, country].filter(Boolean).join(", ") || "Located";
+      }
+
+      function renderMath(ipStr, prefix = null) {
+        const m = computeIpMath(ipStr, prefix);
+        if (!m) return;
+        const slider = $("cidrSlider");
+        const max = m.version === 4 ? 32 : 128;
+        const min = m.version === 4 ? 8 : 16;
+        slider.min = String(min);
+        slider.max = String(max);
+        slider.value = String(m.prefix);
+        $("cidrVal").textContent = String(m.prefix);
+        $("ipVerBadge").textContent = `IPv${m.version}`;
+        $("mathList").innerHTML = [
+          kvRow("Compressed", m.compressed, true),
+          kvRow("Exploded", m.exploded, true),
+          kvRow("CIDR Block", m.assumed_subnet, true),
+          kvRow("Network / Start", m.subnet_network, true),
+          kvRow("Broadcast / End", m.subnet_broadcast, true),
+          kvRow("Usable Addresses", m.subnet_size, true),
+          kvRow("Integer Value", m.integer, true),
+          kvRow("Hexadecimal", m.hex, true),
+          kvRow("Scope / Class", m.legacy_class),
+          kvRow("PTR Zone", m.reverse_pointer, true)
+        ].join("");
+        $("binaryBox").textContent = m.binary;
+      }
+
+      function renderDossier(d) {
+        state.dossier = d;
+        const { query, location, network, rdap, mathematics, discrepancies, providers } = d;
+
+        $("heroIpTitle").textContent = `${location.flag_emoji ? location.flag_emoji + " " : ""}${query.ip}`;
+        $("heroIpSub").textContent = query.resolved_hostname
+          ? `Resolved from ${query.resolved_hostname} · ${query.queried_at}`
+          : `${query.queried_at}${query.cached ? " (cached)" : " (live)"}`;
+        $("classBadge").textContent = network.classification;
+        $("classBadge").className = "badge ok";
+
+        $("identityGrid").innerHTML = [
+          kvItem("IP Address", query.ip, true),
+          kvItem("Reverse DNS (PTR)", query.reverse_dns, true),
+          kvItem("Resolved Host", query.resolved_hostname, true),
+          kvItem("DNS Records", (query.all_resolved_ips || []).join(", "), true),
+          kvItem("ISP / Carrier", network.isp),
+          kvItem("Organization", network.org),
+          kvItem("ASN", network.asn, true),
+          kvItem("Domain", network.domain, true)
+        ].join("");
+
+        updateMap(location.latitude, location.longitude, location.city, location.country);
+
+        if (location.osm_url) {
+          $("osmLink").href = location.osm_url;
+          $("osmLink").classList.remove("hidden");
+        } else {
+          $("osmLink").classList.add("hidden");
+        }
+        if (mathematics.flags.is_global) {
+          $("rdapDirectLink").href = d.rdap_url;
+          $("rdapDirectLink").classList.remove("hidden");
+        } else {
+          $("rdapDirectLink").classList.add("hidden");
+        }
+
+        $("countryBadge").textContent = location.country_code || "LOCAL";
+        $("locationList").innerHTML = [
+          kvRow("Continent", location.continent ? `${location.continent} (${location.continent_code || ""})` : null),
+          kvRow("Country", location.country ? `${location.country} (${location.country_code || ""})` : null),
+          kvRow("Region", location.region),
+          kvRow("City", location.city),
+          kvRow("Postal Code", location.postal, true),
+          kvRow("Coordinates", location.latitude !== null ? `${location.latitude}, ${location.longitude}` : null, true),
+          kvRow("Timezone", location.timezone ? `${location.timezone}${location.timezone_abbr ? " (" + location.timezone_abbr + ")" : ""}` : null),
+          kvRow("UTC Offset", location.utc_offset, true),
+          kvRow("Currency", location.currency, true),
+          kvRow("Calling Code", location.calling_code ? (String(location.calling_code).startsWith("+") ? location.calling_code : `+${location.calling_code}`) : null, true)
+        ].join("");
+
+        $("asnBadge").textContent = network.asn || "No ASN";
+        const s = network.signals;
+        $("signalsRow").innerHTML = Object.entries({
+          Anycast: s.anycast,
+          "Proxy/VPN": s.proxy_or_vpn,
+          Hosting: s.hosting,
+          Mobile: s.mobile,
+          "EU Region": s.is_eu
+        }).map(([label, val]) => {
+          if (val === null || val === undefined) return `<span class="sig">${esc(label)}: N/A</span>`;
+          return `<span class="sig ${val ? "yes" : "no"}">${esc(label)}: ${val ? "YES" : "NO"}</span>`;
+        }).join("");
+
+        $("networkList").innerHTML = [
+          kvRow("Network Class", network.classification),
+          kvRow("AS Name", network.as_name),
+          kvRow("ISP", network.isp),
+          kvRow("Organization", network.org),
+          kvRow("Global Routable", mathematics.flags.is_global ? "Yes" : "No"),
+          kvRow("Private / RFC1918 / ULA", mathematics.flags.is_private ? "Yes" : "No"),
+          kvRow("CGNAT (100.64/10)", mathematics.flags.is_cgnat ? "Yes" : "No")
+        ].join("");
+
+        if (rdap) {
+          $("rdapBadge").textContent = rdap.handle || "RDAP Verified";
+          $("rdapBadge").className = "badge ok";
+          const regEv = (rdap.events || []).find((e) => e.action === "registration");
+          const modEv = (rdap.events || []).find((e) => e.action === "last changed");
+          $("rdapGrid").innerHTML = [
+            kvItem("Registry Name", rdap.name),
+            kvItem("Allocation Type", rdap.type),
+            kvItem("CIDR Blocks", (rdap.cidrs || []).join(", "), true),
+            kvItem("Start Address", rdap.start_address, true),
+            kvItem("End Address", rdap.end_address, true),
+            kvItem("Status", (rdap.status || []).join(", ")),
+            kvItem("Registered", regEv?.date, true),
+            kvItem("Last Changed", modEv?.date, true),
+            kvItem("WHOIS Server", rdap.port43_whois, true),
+            kvItem("Parent Handle", rdap.parent_handle, true)
+          ].join("");
+          $("rdapEntities").innerHTML = (rdap.entities || [])
+            .map((ent) => `
+              <div class="entity-card">
+                <div class="entity-role">${esc((ent.roles || []).join(" · ") || "entity")}</div>
+                <strong>${esc(ent.name || ent.handle || "Unnamed Entity")}</strong>
+                ${ent.email ? `<div class="mono">${esc(ent.email)}</div>` : ""}
+                ${ent.phone ? `<div class="mono">${esc(ent.phone)}</div>` : ""}
+                ${ent.address ? `<div>${esc(ent.address)}</div>` : ""}
+              </div>`)
+            .join("");
+        } else {
+          $("rdapBadge").textContent = "Direct Link";
+          $("rdapBadge").className = "badge warn";
+          $("rdapGrid").innerHTML = kvItem(
+            "RDAP Status",
+            providers.rdap.error || "Not queried for non-global IP."
+          );
+          $("rdapEntities").innerHTML = "";
+        }
+
+        renderMath(query.ip, mathematics.prefix);
+
+        $("cacheBadge").textContent = query.cached ? "Cache Hit" : "Live Pull";
+        $("cacheBadge").className = `badge ${query.cached ? "warn" : "ok"}`;
+        $("providerList").innerHTML = Object.values(providers)
+          .map((p) => `
+            <div class="provider-row">
+              <div>
+                <strong>${esc(p.source)}</strong>
+                ${p.error ? `<div class="hint">${esc(p.error)}</div>` : ""}
+              </div>
+              <span class="badge ${p.ok ? "ok" : "warn"}">${p.ok ? "OK" : "Skipped"}</span>
+            </div>`)
+          .join("");
+
+        const banner = $("discrepancyBanner");
+        if (discrepancies.length) {
+          banner.innerHTML = `<strong>Cross-Database Notice:</strong> ${discrepancies.map(esc).join(" ")}`;
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+
+        $("rawJson").textContent = JSON.stringify(d, null, 2);
+        updateNodeDisplay();
+        if (state.nodeActive) broadcastNodeSnapshot("dossier_updated");
+      }
+
+      $("cidrSlider").addEventListener("input", () => {
+        if (state.dossier) renderMath(state.dossier.query.ip, Number($("cidrSlider").value));
+      });
+
+      // -------------------------------------------------------------------
+      // 7. Virtual Wildcard Force-Reply Node & Python Socket Command
+      // -------------------------------------------------------------------
+      function buildReplyPayload(reason = "request") {
+        return {
+          service: "IP Information Wizard — Force-Reply Node",
+          reason,
+          bound_target: `${state.nodeHost}:${state.nodePort}`,
+          wildcard: state.nodeHost === "0.0.0.0" || state.nodeHost === "::",
+          replies_sent: state.nodeReplies,
+          replied_at: new Date().toISOString(),
+          dossier: state.dossier,
+          ai_summary: state.aiText
+            ? { ...state.aiMeta, word_count: countWords(state.aiText), analysis: state.aiText }
+            : null
+        };
+      }
+
+      function buildPythonSocketCmd(host, port) {
+        const cleanHost = ["0.0.0.0", "::", "127.0.0.1", "::1"].includes(host) ? host : "0.0.0.0";
+        const cleanPort = Number.isInteger(port) && port >= 0 && port <= 65535 ? port : 0;
+        return `python3 -c "import http.server,json;H=type('H',(http.server.BaseHTTPRequestHandler,),{'do_GET':lambda s:(s.send_response(200),s.send_header('Content-Type','application/json'),s.end_headers(),s.wfile.write(json.dumps({'node':'IP-Wizard','host':'${cleanHost}','port':s.server.server_port}).encode()))});srv=http.server.ThreadingHTTPServer(('${cleanHost}',${cleanPort}),H);print('Listening on http://%s:%d'%srv.server_address);srv.serve_forever()"`;
+      }
+
+      function updateNodeDisplay() {
+        $("nodeBadge").textContent = state.nodeActive
+          ? (state.nodeHost === "0.0.0.0" || state.nodeHost === "::" ? "Wildcard Live" : "Local Live")
+          : "Stopped";
+        $("nodeBadge").className = `badge ${state.nodeActive ? "ok" : ""}`;
+        $("nodeBindVal").textContent = state.nodeActive ? `${state.nodeHost}:${state.nodePort}` : "Inactive";
+        $("nodeRepliesVal").textContent = String(state.nodeReplies);
+        $("nodeIpVal").textContent = state.dossier ? state.dossier.query.ip : "None";
+        $("pySocketCmd").textContent = buildPythonSocketCmd(
+          $("bindHost").value.trim() || "0.0.0.0",
+          Number($("bindPort").value || 0)
+        );
+      }
+
+      function broadcastNodeSnapshot(reason) {
+        if (!state.channel) return;
+        state.nodeReplies += 1;
+        const payload = buildReplyPayload(reason);
+        state.channel.postMessage(payload);
+        updateNodeDisplay();
+      }
+
+      if (state.channel) {
+        state.channel.addEventListener("message", (ev) => {
+          if (ev.data?.type === "ping" && state.nodeActive) {
+            broadcastNodeSnapshot("cross_tab_ping");
+          } else if (ev.data?.service && ev.data?.reason === "cross_tab_ping") {
+            toast(`Cross-tab reply received for ${ev.data.dossier?.query?.ip || "empty state"}`);
+          }
+        });
+      }
+
+      $("probeBtn").addEventListener("click", () => {
+        const rawHost = $("bindHost").value.trim() || "0.0.0.0";
+        const host = rawHost === "*" ? "0.0.0.0" : rawHost;
+        let port = Number($("bindPort").value || 0);
+        if (Number.isNaN(port) || port < 0 || port > 65535) return toast("Port must be between 0 and 65535.");
+        if (port === 0) {
+          port = 49152 + Math.floor(Math.random() * 14000);
+          $("bindPort").value = String(port);
+        }
+        $("bindHost").value = host;
+        state.nodeHost = host;
+        state.nodePort = port;
+        updateNodeDisplay();
+        toast(`Allocated virtual bind ${host}:${port}`);
+      });
+
+      $("bindNodeBtn").addEventListener("click", () => {
+        const rawHost = $("bindHost").value.trim() || "0.0.0.0";
+        const host = rawHost === "*" ? "0.0.0.0" : rawHost;
+        let port = Number($("bindPort").value || 0);
+        if (Number.isNaN(port) || port < 0 || port > 65535) return toast("Invalid port (0-65535).");
+        if (port === 0) {
+          port = 49152 + Math.floor(Math.random() * 14000);
+          $("bindPort").value = String(port);
+        }
+        state.nodeHost = host;
+        state.nodePort = port;
+        state.nodeActive = true;
+        state.nodeReplies = 0;
+        updateNodeDisplay();
+        broadcastNodeSnapshot("node_bound");
+        toast(`Virtual force-reply node active on ${host}:${port}`);
+      });
+
+      $("stopNodeBtn").addEventListener("click", () => {
+        state.nodeActive = false;
+        updateNodeDisplay();
+        toast("Virtual force-reply node stopped.");
+      });
+
+      $("testReplyBtn").addEventListener("click", () => {
+        if (!state.nodeActive) return toast("Click Bind & Reply first.");
+        broadcastNodeSnapshot("manual_force_reply");
+        if (state.channel) state.channel.postMessage({ type: "ping" });
+        toast("Force-reply JSON broadcast to synced tabs.");
+      });
+
+      $("openReplyJsonBtn").addEventListener("click", () => {
+        const payload = buildReplyPayload("direct_preview");
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        window.open(url, "_blank", "noopener,noreferrer");
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      });
+
+      $("copyPyCmdBtn").addEventListener("click", () => {
+        navigator.clipboard.writeText($("pySocketCmd").textContent);
+        toast("Python wildcard socket command copied.");
+      });
+
+      // -------------------------------------------------------------------
+      // 8. Lookup & Gemini Streaming Actions
+      // -------------------------------------------------------------------
+      async function runLookup(raw, force = false) {
+        const target = (raw || $("ipInput").value).trim();
+        if (!target) { toast("Enter an IP or domain first."); return null; }
+        $("searchBtn").disabled = true;
+        $("searchBtn").textContent = "Querying…";
+        try {
+          const dossier = await buildDossier(target, force);
+          renderDossier(dossier);
+          pushHistory(dossier.query.ip);
+          toast(`Loaded ${dossier.query.ip}`);
+          return dossier;
+        } catch (err) {
+          toast(`Lookup error: ${err.message}`);
+          return null;
+        } finally {
+          $("searchBtn").disabled = false;
+          $("searchBtn").textContent = "Search IP";
+        }
+      }
+
+      $("lookupForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        runLookup($("ipInput").value, false);
+      });
+
+      document.querySelectorAll(".quick-row [data-ip]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("ipInput").value = btn.dataset.ip;
+          runLookup(btn.dataset.ip, false);
+        });
+      });
+
+      $("myIpBtn").addEventListener("click", async () => {
+        $("myIpBtn").disabled = true;
+        try {
+          let ip = null;
+          try { ip = (await fetchJson("https://api.ipify.org?format=json", 5000)).ip; } catch { /* fallback */ }
+          if (!ip) { try { ip = (await fetchJson("https://ipwho.is/", 5000)).ip; } catch { /* fallback */ } }
+          if (!ip) { try { ip = (await fetchJson("https://ipinfo.io/json", 5000)).ip; } catch { /* fallback */ } }
+          if (!ip) throw new Error("Unable to detect public IP.");
+          $("ipInput").value = ip;
+          await runLookup(ip, true);
+        } catch (err) {
+          toast(err.message);
+        } finally {
+          $("myIpBtn").disabled = false;
+        }
+      });
+
+      const countWords = (text) => (text.trim() ? text.trim().split(/\s+/).length : 0);
+      function renderNarrative(text) {
+        return esc(text)
+          .replace(/\*\*(Who|What|Where|Why|How|When)(:?)\*\*/gi, '<strong class="w-head">$1$2</strong>')
+          .split(/\n{2,}/)
+          .filter((p) => p.trim())
+          .map((p) => `<p>${p.replace(/\n/g, "<br/>")}</p>`)
+          .join("");
+      }
+
+      function buildPrompts(dossier, toneKey) {
+        const tone = TONE_MAP[toneKey] || TONE_MAP.analyst;
+        const compact = {
+          query: dossier.query,
+          location: dossier.location,
+          network: dossier.network,
+          rdap: dossier.rdap,
+          mathematics: { ...dossier.mathematics, binary: undefined },
+          discrepancies: dossier.discrepancies
+        };
+        const sys =
+          `You are the IP Information Wizard, a master network intelligence analyst and essayist. Style: ${tone} ` +
+          `Write around 400 words (target 390 to 415 words total). Structure into exactly six short paragraphs with bold headings: ` +
+          `**Who**, **What**, **Where**, **Why**, **How**, and **When**. ` +
+          `Ground every fact strictly in the provided dossier; do not invent private identities or exact street addresses. ` +
+          `Note uncertainties (anycast, CGNAT, geolocation drift, cross-database mismatch) and examine the network ideology and routing expression behind the address.`;
+        const user = `Analyze this verified IP dossier and write your 400-word Who/What/Where/Why/How/When synthesis:\n\n${JSON.stringify(compact, null, 2)}`;
+        return { sys, user };
+      }
+
+      $("testKeyBtn").addEventListener("click", async () => {
+        const key = $("geminiKey").value.trim();
+        const model = $("geminiModel").value;
+        const mode = $("apiMode").value;
+        if (!key) return toast("Enter your Gemini API key first.");
+        const badge = $("geminiBadge");
+        badge.textContent = "Testing…";
+        badge.className = "badge warn";
+        $("testKeyBtn").disabled = true;
+        const t0 = performance.now();
+        try {
+          let reply = "";
+          if (mode === "interactions") {
+            const res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+              body: JSON.stringify({
+                model,
+                input: "Reply with the single word: ONLINE",
+                store: false,
+                generation_config: { max_output_tokens: 16 }
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+            reply = data.output_text
+              || data.steps?.filter((s) => s.type === "model_output").flatMap((s) => s.content || []).map((c) => c.text || "").join("")
+              || "ONLINE";
+          } else {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+              body: JSON.stringify({
+                contents: [{ role: "user", parts: [{ text: "Reply with the single word: ONLINE" }] }],
+                generationConfig: { maxOutputTokens: 16 }
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+            reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "ONLINE";
+          }
+          const ms = Math.round(performance.now() - t0);
+          badge.textContent = `${reply.trim().slice(0, 12)} · ${ms}ms`;
+          badge.className = "badge ok";
+          toast(`Connected to ${model} (${ms}ms)`);
+        } catch (err) {
+          badge.textContent = "Error";
+          badge.className = "badge err";
+          toast(`Connection failed: ${err.message}`, 4500);
+        } finally {
+          $("testKeyBtn").disabled = false;
+        }
+      });
+
+      $("stopStreamBtn").addEventListener("click", () => {
+        if (state.streamAbort) state.streamAbort.abort();
+      });
+
+      async function runAnalysis(dossierObj) {
+        const key = $("geminiKey").value.trim();
+        if (!key) return toast("Enter your Gemini API key in the widget first.");
+        const dossier = dossierObj || state.dossier;
+        if (!dossier) return toast("Search an IP address first.");
+
+        if (state.streamAbort) state.streamAbort.abort();
+        const ctl = new AbortController();
+        state.streamAbort = ctl;
+
+        const model = $("geminiModel").value;
+        const tone = $("geminiTone").value;
+        const thinking = $("thinkingLevel").value;
+        const mode = $("apiMode").value;
+        const { sys, user } = buildPrompts(dossier, tone);
+
+        const out = $("aiOutput");
+        out.classList.remove("empty");
+        out.classList.add("cursor");
+        out.textContent = "Streaming Who / What / Where / Why / How / When…";
+        $("wordBadge").textContent = "Streaming…";
+        $("wordBadge").className = "badge warn";
+        $("generateBtn").disabled = true;
+        $("forceAnalyzeBtn").disabled = true;
+        $("stopStreamBtn").classList.remove("hidden");
+
+        let fullText = "";
+        const t0 = performance.now();
+
+        try {
+          let url, body;
+          const temp = tone === "editorial" ? 0.85 : tone === "soc" ? 0.35 : 0.65;
+
+          if (mode === "interactions") {
+            url = "https://generativelanguage.googleapis.com/v1beta/interactions";
+            const generation_config = { max_output_tokens: 1200, temperature: temp };
+            if (thinking !== "auto") generation_config.thinking_level = thinking;
+            body = {
+              model,
+              system_instruction: sys,
+              input: user,
+              store: false,
+              stream: true,
+              generation_config
+            };
+          } else {
+            url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
+            const generationConfig = { maxOutputTokens: 1200, temperature: temp };
+            body = {
+              systemInstruction: { parts: [{ text: sys }] },
+              contents: [{ role: "user", parts: [{ text: user }] }],
+              generationConfig
+            };
+          }
+
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify(body),
+            signal: ctl.signal
+          });
+
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson.error?.message || `HTTP ${res.status}`);
+          }
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = "";
+
+          const consumeBlock = (block) => {
+            const lines = block.split(/\r?\n/);
+            for (const line of lines) {
+              if (!line.startsWith("data:")) continue;
+              const rawJson = line.slice(5).trim();
+              if (!rawJson || rawJson === "[DONE]") continue;
+              let payload;
+              try { payload = JSON.parse(rawJson); } catch { continue; }
+              let chunk = "";
+              if (mode === "interactions") {
+                if (payload.event_type === "step.delta" && payload.delta?.type === "text") {
+                  chunk = payload.delta.text || "";
+                } else if (payload.event_type === "error" || payload.error) {
+                  throw new Error(payload.error?.message || "Interactions stream error.");
+                }
+              } else {
+                chunk = (payload.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+              }
+              if (chunk) {
+                fullText += chunk;
+                out.innerHTML = renderNarrative(fullText);
+                $("wordBadge").textContent = `${countWords(fullText)} / 400 words`;
+              }
+            }
+          };
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const parts = buf.split(/\r?\n\r?\n/);
+            buf = parts.pop() || "";
+            for (const p of parts) consumeBlock(p);
+          }
+          if (buf.trim()) consumeBlock(buf);
+
+          const ms = Math.round(performance.now() - t0);
+          const wc = countWords(fullText);
+          state.aiText = fullText;
+          state.aiMeta = { ip: dossier.query.ip, model, tone, generated_at: new Date().toISOString() };
+          $("wordBadge").textContent = `${wc} words · ${ms}ms`;
+          $("wordBadge").className = `badge ${wc >= 350 && wc <= 460 ? "ok" : "warn"}`;
+          $("geminiBadge").textContent = `${model} · ${ms}ms`;
+          $("geminiBadge").className = "badge ok";
+          if (state.nodeActive) broadcastNodeSnapshot("ai_analysis_complete");
+        } catch (err) {
+          if (err.name === "AbortError") {
+            state.aiText = fullText;
+            $("wordBadge").textContent = `Stopped (${countWords(fullText)}w)`;
+          } else {
+            out.textContent = `Gemini error: ${err.message}`;
+            $("wordBadge").textContent = "Failed";
+            $("wordBadge").className = "badge err";
+            toast(err.message, 4500);
+          }
+        } finally {
+          out.classList.remove("cursor");
+          $("generateBtn").disabled = false;
+          $("forceAnalyzeBtn").disabled = false;
+          $("stopStreamBtn").classList.add("hidden");
+        }
+      }
+
+      $("generateBtn").addEventListener("click", () => runAnalysis(null));
+      $("forceAnalyzeBtn").addEventListener("click", async () => {
+        const d = await runLookup($("ipInput").value, true);
+        if (d) await runAnalysis(d);
+      });
+
+      // -------------------------------------------------------------------
+      // 9. Copy & Export
+      // -------------------------------------------------------------------
+      $("copyAiBtn").addEventListener("click", () => {
+        if (!state.aiText) return toast("Generate the AI narrative first.");
+        navigator.clipboard.writeText(state.aiText);
+        toast("AI narrative copied.");
+      });
+      $("copyJsonBtn").addEventListener("click", () => {
+        if (!state.dossier) return toast("Run an IP lookup first.");
+        navigator.clipboard.writeText(JSON.stringify(state.dossier, null, 2));
+        toast("IP dossier JSON copied.");
+      });
+      $("exportJsonBtn").addEventListener("click", () => {
+        if (!state.dossier) return toast("Run an IP lookup first.");
+        const slug = state.dossier.query.ip.replaceAll(":", "_");
+        const blob = new Blob([JSON.stringify(state.dossier, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ip-wizard-${slug}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Boot
+      renderHistory();
+      updateNodeDisplay();
+    })();
+  </script>
+</body>
+</html>
